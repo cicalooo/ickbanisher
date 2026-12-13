@@ -165,7 +165,7 @@ uv run --with playwright tests/e2e_chrome.py      # optional: live test in headl
 
 The live test needs Chrome with Violentmonkey and a Reddit login. It copies your Chrome profile to a private temporary directory, never touches your real rules, deletes the copy afterwards, and clicks only ickbanisher's own buttons.
 
-All Reddit selectors are kept in one `SEL` map at the top of [`ickbanisher.user.js`](src/ickbanisher/data/ickbanisher.user.js). When Reddit changes its markup, that's the place to fix. The design notes are in [`PLAN.md`](PLAN.md).
+All Reddit selectors are kept in one `SEL` map at the top of [`ickbanisher.user.js`](src/ickbanisher/data/ickbanisher.user.js). When Reddit changes its markup, that's the place to fix.
 
 ## License
 
