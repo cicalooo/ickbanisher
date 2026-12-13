@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the ickbanisher distiller at 10:00 and 20:00
+
+[Timer]
+OnCalendar=*-*-* 10,20:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

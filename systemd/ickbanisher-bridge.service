@@ -1,0 +1,12 @@
+[Unit]
+Description=ickbanisher localhost bridge
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/ickbanisher bridge
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,21 @@
+[project]
+name = "ickbanisher"
+version = "0.1.2"
+description = "Hide Reddit posts you don't want to see, and learn from what you block."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+ickbanisher = "ickbanisher.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100

@@ -1,0 +1,20 @@
+# ~/.config/ickbanisher/config.toml (every key is optional; these are the defaults)
+
+port = 47821                 # bridge port on 127.0.0.1; after changing it, reinstall the userscript
+backend = "omp"              # "omp" or "openai_compat"
+model = ""                   # omp: empty uses omp's default model
+timeout = 120                # seconds allowed per LLM call
+max_events_per_run = 200     # events sent to the LLM per run; the rest wait for the next run
+max_benign_hit_rate = 0.01   # reject a learned phrase that matches more of the neutral headlines than this
+
+# openai_compat only. Exactly `model` is requested, and a reply from any other model is refused.
+base_url = ""                # e.g. "https://api.meta.ai/v1" or "http://localhost:11434/v1"
+api_key_env = "OPENAI_API_KEY"   # variable holding the key: the environment, else ~/.config/ickbanisher/env
+reasoning_effort = ""        # sent as reasoning_effort when set, e.g. "medium"
+
+# Example: Meta Model API, Muse Ember 1.1 only
+# backend = "openai_compat"
+# base_url = "https://api.meta.ai/v1"
+# model = "muse-ember-1.1"
+# reasoning_effort = "medium"
+# api_key_env = "MODEL_API_KEY"

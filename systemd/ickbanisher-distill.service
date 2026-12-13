@@ -1,0 +1,10 @@
+[Unit]
+Description=ickbanisher: learn rules from new blocks
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/ickbanisher distill
+# The user manager's PATH lacks ~/.local/bin, where omp usually lives.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+TimeoutStartSec=180
+Nice=10

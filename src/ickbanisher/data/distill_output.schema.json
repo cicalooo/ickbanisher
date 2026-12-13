@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["add_keywords", "remove_keyword_ids", "add_subreddits", "add_users"],
+  "properties": {
+    "add_keywords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["phrase", "reason"],
+        "properties": {
+          "phrase": { "type": "string" },
+          "subreddit": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "remove_keyword_ids": { "type": "array", "items": { "type": "string" } },
+    "add_subreddits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "reason"],
+        "properties": { "name": { "type": "string" }, "reason": { "type": "string" } }
+      }
+    },
+    "add_users": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "reason"],
+        "properties": { "name": { "type": "string" }, "reason": { "type": "string" } }
+      }
+    }
+  }
+}

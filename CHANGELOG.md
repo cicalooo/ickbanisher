@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.1.2 — 2026-12-13
+
+First public release.
+
+- **Userscript** (Violentmonkey, Firefox/Waterfox 121+ and Chrome):
+  - hides posts, comments and search results
+  - CSS pre-hide, so exact-name rules never flash on screen
+  - `×`, `r/×` and `u/×` buttons, with 5-second undo
+  - an outbox, so clicks survive a stopped bridge or a closed tab
+  - rule entry with Alt+Shift+F
+  - reveal mode, with **allow** for false positives
+- **Bridge:**
+  - localhost only, with token auth and a Host check
+  - no CORS headers
+  - input limits
+  - serves the userscript with its address and token filled in
+- **Distiller:**
+  - learns literal phrases, subreddits and users from blocks
+  - validator with a benign-headline guard and allow-event checks
+  - a file lock so your own rules are never overwritten
+  - backup, `rollback` and `audit.log`
+- **Backends:**
+  - `openai_compat`, restricted to one model, with `json_schema` output, `reasoning_effort`, and the key read from a private env file
+  - `omp`
+- systemd user units (bridge + timer at 10:00 and 20:00), plus install and uninstall scripts.
