@@ -172,11 +172,19 @@ class FakeAPI(BaseHTTPRequestHandler):
     """Stands in for an OpenAI-compatible endpoint such as https://api.meta.ai/v1."""
 
     reply_model = "muse-ember-1.1"
+    outage = False
     seen: ClassVar[dict] = {}
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         FakeAPI.seen = {"auth": self.headers.get("Authorization"), "body": body}
+        if FakeAPI.outage:  # what api.meta.ai sent on 2026-12-14
+            page = b'<!DOCTYPE html>\n<html lang="en" id="facebook"><head><title>Error</title>'
+            self.send_response(503)
+            self.send_header("Content-Length", str(len(page)))
+            self.end_headers()
+            self.wfile.write(page)
+            return
         msg = {"content": json.dumps(PATCH)}
         out = json.dumps({"model": FakeAPI.reply_model, "choices": [{"message": msg}]}).encode()
         self.send_response(200)
@@ -225,6 +233,13 @@ def test_openai_compat_refuses_another_model(api, monkeypatch):
     monkeypatch.setattr(FakeAPI, "reply_model", "some-other-model")
     with pytest.raises(RuntimeError, match="asked for model muse-ember-1.1"):
         backends.call(api, "prompt")
+
+
+def test_openai_compat_outage_is_reported_without_html(api, monkeypatch):
+    monkeypatch.setattr(FakeAPI, "outage", True)
+    with pytest.raises(RuntimeError, match="returned 503") as e:
+        backends.call(api, "prompt")
+    assert "<" not in str(e.value) and "usually temporary" in str(e.value)
 
 
 def test_key_file_must_be_private(api):

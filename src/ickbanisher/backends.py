@@ -95,7 +95,12 @@ def run_openai_compat(cfg: dict, prompt: str):
         with urllib.request.urlopen(req, timeout=cfg["timeout"]) as resp:
             data = json.load(resp)
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"{url} returned {e.code}: {e.read()[:300].decode(errors='replace')}")
+        detail = e.read()[:300].decode(errors="replace")
+        if detail.lstrip().startswith("<"):  # an edge proxy's HTML error page: no useful text
+            detail = f"{e.reason} (HTML error page)"
+        if e.code >= 500:
+            detail += ". A server-side error, usually temporary; your blocks stay queued"
+        raise RuntimeError(f"{url} returned {e.code}: {detail}")
     # A gateway or provider could answer with a different model: refuse anything but ours.
     if not str(data.get("model", "")).startswith(cfg["model"]):
         raise RuntimeError(f"asked for model {cfg['model']}, got {data.get('model')!r}; ignored")
