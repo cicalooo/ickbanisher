@@ -8,7 +8,7 @@ from typing import ClassVar
 
 import pytest
 
-from ickbanisher import backends, distill, rules
+from ickbanisher import backends, cli, distill, rules
 
 PATCH = {
     "add_keywords": [{"phrase": "rage bait", "reason": "drama posts"}],
@@ -121,6 +121,128 @@ def test_dry_run_writes_nothing(cfg, monkeypatch):
     assert "+" in distill.run(cfg, dry_run=True)
     assert not (cfg["state_dir"] / "rules.json").exists()
     assert not (cfg["state_dir"] / "cursor.json").exists()
+
+
+RESTRICT_PATCH = {
+    "add_keywords": [{"phrase": "ai art", "reason": "generative AI art"}],
+    "remove_keyword_ids": [],
+    "add_subreddits": [],
+    "add_users": [],
+}
+PROSE = "Restrict posts that involve discussions of generative AI art"
+
+
+def _patch(**kw):
+    return {**RESTRICT_PATCH, "add_keywords": [dict(k) for k in RESTRICT_PATCH["add_keywords"]], **kw}
+
+
+def test_restrict_dry_run_writes_nothing(cfg, monkeypatch):
+    fake_backend(monkeypatch, patch=_patch())
+    out = distill.restrict(cfg, PROSE, dry_run=True)
+    assert "ai art" in out
+    assert rules.load(cfg["state_dir"])["version"] == 0
+    assert not (cfg["state_dir"] / "audit.log").exists()
+
+
+def test_restrict_apply_yes_pins_keyword(cfg, monkeypatch):
+    fake_backend(monkeypatch, patch=_patch())
+    out = distill.restrict(cfg, PROSE, yes=True)
+    state = rules.load(cfg["state_dir"])
+    assert state["pinned"]["keywords"] == [{"phrase": "ai art"}]
+    assert state["learned"] == {"subreddits": [], "users": [], "keywords": []}
+    assert "k:ai art" in out
+    assert "restrict:" in (cfg["state_dir"] / "audit.log").read_text()
+
+
+def test_restrict_declined_confirm_writes_nothing(cfg, monkeypatch, capsys):
+    fake_backend(monkeypatch, patch=_patch())
+    out = distill.restrict(cfg, PROSE, confirm=lambda _: "n")
+    assert "pinned (after)" in capsys.readouterr().out  # preview shown before the prompt
+    assert out == "\nnot applied\n"
+    assert rules.load(cfg["state_dir"])["pinned"]["keywords"] == []
+
+
+def test_restrict_confirm_yes_shows_diff_once(cfg, monkeypatch, capsys):
+    fake_backend(monkeypatch, patch=_patch())
+    out = distill.restrict(cfg, PROSE, confirm=lambda _: "y")
+    printed = capsys.readouterr().out
+    assert printed.count("pinned (after)") == 1 and '"ai art"' in printed
+    assert out == "added: k:ai art\n"
+    assert rules.load(cfg["state_dir"])["pinned"]["keywords"] == [{"phrase": "ai art"}]
+
+
+def test_restrict_strips_removals(cfg, monkeypatch):
+    state = cfg["state_dir"]
+    seeded = {"id": "kw_001", "phrase": "old phrase", "reason": "x"}
+    rules.update(state, lambda r: r["learned"]["keywords"].append(seeded))
+    fake_backend(monkeypatch, patch=_patch(remove_keyword_ids=["kw_001"]))
+    distill.restrict(cfg, PROSE, yes=True)
+    assert rules.load(state)["learned"]["keywords"] == [seeded]
+
+
+def test_restrict_rejection_surfaces_and_skips_confirm(cfg, monkeypatch):
+    fake_backend(monkeypatch, patch=_patch(add_keywords=[{"phrase": "ai", "reason": "x"}]))
+    asked = []
+    out = distill.restrict(cfg, PROSE, confirm=lambda p: asked.append(p) or "y")
+    assert "phrase shorter than 4 characters" in out
+    assert asked == []
+    assert rules.load(cfg["state_dir"])["version"] == 0
+
+
+def test_restrict_empty_prose_never_calls_backend(cfg, monkeypatch):
+    calls = fake_backend(monkeypatch, patch=_patch())
+    with pytest.raises(ValueError, match="empty"):
+        distill.restrict(cfg, "  ")
+    with pytest.raises(ValueError, match="too long"):
+        distill.restrict(cfg, "x" * 1001)
+    assert calls == []
+
+
+def test_restrict_duplicate_is_no_new_rules(cfg, monkeypatch):
+    state = cfg["state_dir"]
+    rules.update(state, lambda r: rules.add(r, "k:ai art"))
+    version = rules.load(state)["version"]
+    fake_backend(monkeypatch, patch=_patch())
+    asked = []
+    out = distill.restrict(cfg, PROSE, confirm=lambda p: asked.append(p) or "y")
+    assert out.startswith("no new rules\n")
+    assert asked == []
+    assert rules.load(state)["version"] == version
+
+
+def test_restrict_filters_stance_templates(cfg, monkeypatch):
+    fake_backend(
+        monkeypatch,
+        patch=_patch(
+            add_keywords=[
+                {"phrase": "ai slop", "reason": "x"},
+                {"phrase": "ai art is theft", "reason": "x"},
+                {"phrase": "ai art sucks", "reason": "x"},
+            ]
+        ),
+    )
+    out = distill.restrict(cfg, PROSE, yes=True)
+    assert rules.load(cfg["state_dir"])["pinned"]["keywords"] == [{"phrase": "ai slop"}]
+    assert out.count("stance/sentence template") == 2
+    assert "added: k:ai slop" in out
+
+
+def test_restrict_subreddit_scoped_keyword(cfg, monkeypatch):
+    fake_backend(
+        monkeypatch,
+        patch=_patch(add_keywords=[{"phrase": "ai art", "subreddit": "news", "reason": "x"}]),
+    )
+    out = distill.restrict(cfg, PROSE, yes=True)
+    assert rules.load(cfg["state_dir"])["pinned"]["keywords"] == [
+        {"phrase": "ai art", "subreddit": "news"}
+    ]
+    assert "r/news:ai art" in out
+
+
+def test_restrict_cli_wiring(cfg, monkeypatch):
+    fake_backend(monkeypatch, patch=_patch())
+    cli.main(["restrict", PROSE, "--yes"])
+    assert rules.load(cfg["state_dir"])["pinned"]["keywords"] == [{"phrase": "ai art"}]
 
 
 def test_pin_added_during_llm_call_survives(cfg, monkeypatch):

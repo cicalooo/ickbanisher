@@ -4,6 +4,7 @@ set -euo pipefail
 
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 systemctl --user disable --now ickbanisher-bridge.service ickbanisher-distill.timer 2>/dev/null || true
+systemctl --user stop ickbanisher-unpause.timer 2>/dev/null || true
 rm -f "$config/systemd/user/ickbanisher-bridge.service" \
   "$config/systemd/user/ickbanisher-distill.service" \
   "$config/systemd/user/ickbanisher-distill.timer"

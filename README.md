@@ -113,11 +113,32 @@ ickbanisher add 'k:some phrase'   # add a rule
 ickbanisher rm r/somesub          # remove a rule, yours or learned
 ickbanisher distill --dry-run     # ask the LLM now and show what would change, saving nothing
 ickbanisher distill               # learn now instead of waiting for the timer
+ickbanisher restrict "..." --dry-run  # preview pinned rules from a prose restriction, saving nothing
+ickbanisher restrict "..."        # same, but confirm the diff and save as pinned rules
 ickbanisher rollback              # undo the last learning run; your own rules stay
 ickbanisher url                   # the userscript install link
 ```
 
 To change the schedule, run `systemctl --user edit ickbanisher-distill.timer`. The logs are in `journalctl --user -u 'ickbanisher-*'`.
+
+**Pausing learning (LLM calls):** the bridge never calls the LLM — only the distiller does — so pausing stops just the distill timer (and any run already in flight, which safely learns nothing). Hiding and block/allow logging keep working, and blocks logged while paused are learned on the next run after resuming.
+
+```bash
+scripts/pause.sh                 # stop until scripts/start.sh or the next login
+scripts/pause.sh --for 2h        # stop, then resume automatically after a duration (e.g. 30m, 1day)
+scripts/pause.sh --indefinite    # also disable the timer, so it stays off across reboots
+scripts/start.sh                 # resume: re-enable and start the timer
+```
+
+> The timed `--for` resume is a transient systemd timer: it does not survive logout or reboot (the distill timer is still enabled, so it comes back at the next login). Use `--indefinite` to stay off across reboots.
+
+If a scheduled run was missed while paused, the timer's `Persistent=true` makes it fire as soon as you resume.
+
+**Restricting by topic, in prose:** `restrict` asks the LLM to translate a free-form restriction into a small patch of literal phrases (plus subreddits/users only when you name them), runs the same safety checks as learning (below), and shows you the diff before saving anything as *pinned* rules — so the distiller never removes them, and `ickbanisher rm <terse>` removes them. Sentence-style stance templates are filtered out rather than saved as keywords. It works by hand even while learning is paused, and bypasses the distill timer. Keep the whole command (prose plus flags) on one shell line: the prompt confirms after the preview, and `--yes` skips the prompt.
+
+```bash
+ickbanisher restrict "Restrict posts that involve discussions of generative AI art and crypto scams" --dry-run
+```
 
 ## How learning stays safe
 

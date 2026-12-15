@@ -1,4 +1,4 @@
-"""Command line: ickbanisher bridge | distill | add | rm | list | rollback | url."""
+"""Command line: ickbanisher bridge | distill | restrict | add | rm | list | rollback | url."""
 
 import argparse
 import sys
@@ -12,6 +12,12 @@ def main(argv=None) -> None:
     sub.add_parser("bridge", help="run the localhost bridge (systemd runs this)")
     d = sub.add_parser("distill", help="learn rules from new events (the timer runs this)")
     d.add_argument("--dry-run", action="store_true", help="print the change, write nothing")
+    rp = sub.add_parser("restrict", help="add pinned rules from a prose restriction")
+    rp.add_argument(
+        "prose", help="e.g. \"Restrict posts that involve discussions of generative AI art and crypto scams\""
+    )
+    rp.add_argument("--dry-run", action="store_true", help="print the proposed diff, write nothing")
+    rp.add_argument("--yes", action="store_true", help="apply without the confirmation prompt")
     for name, verb in (("add", "add a pinned rule"), ("rm", "remove a rule")):
         sub.add_parser(name, help=verb).add_argument(
             "rule", help="r/sub, u/user, d:domain, k:phrase, k:/regex/i, r/sub:phrase"
@@ -28,6 +34,8 @@ def main(argv=None) -> None:
             bridge.serve(cfg)
         elif args.cmd == "distill":
             print(distill.run(cfg, dry_run=args.dry_run), end="")
+        elif args.cmd == "restrict":
+            print(distill.restrict(cfg, args.prose, dry_run=args.dry_run, yes=args.yes), end="")
         elif args.cmd == "add":
             rules.update(state, lambda r: rules.add(r, args.rule))
         elif args.cmd == "rm":
