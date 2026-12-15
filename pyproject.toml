@@ -1,6 +1,6 @@
 [project]
 name = "ickbanisher"
-version = "0.1.2"
+version = "0.1.3"
 description = "Hide Reddit posts you don't want to see, and learn from what you block."
 readme = "README.md"
 license = "MIT"

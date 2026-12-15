@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 — 2026-12-15
 
-- `scripts/pause.sh` / `scripts/start.sh`: stop LLM (distiller) calls temporarily, for a duration (`--for`), or indefinitely (`--indefinite`, disables the timer across reboots), and resume. The bridge keeps hiding and logging while paused.
 - `ickbanisher restrict "<prose>" [--dry-run] [--yes]`: turn a prose restriction into pinned rules. The LLM proposes literal phrases under the same safety checks as learning (stance/sentence templates are filtered out), a diff is shown for confirmation, and accepted rules are saved as pinned (removable with `ickbanisher rm`).
+- `scripts/pause.sh` / `scripts/start.sh`: stop LLM (distiller) calls temporarily, for a duration (`--for`), or indefinitely (`--indefinite`, disables the timer across reboots), and resume. The bridge keeps hiding and logging while paused.
+- Provider outages are reported without dumping their HTML error page.
 
 ## 0.1.2 — 2026-12-13
 
