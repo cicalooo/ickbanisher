@@ -133,7 +133,11 @@ PROSE = "Restrict posts that involve discussions of generative AI art"
 
 
 def _patch(**kw):
-    return {**RESTRICT_PATCH, "add_keywords": [dict(k) for k in RESTRICT_PATCH["add_keywords"]], **kw}
+    return {
+        **RESTRICT_PATCH,
+        "add_keywords": [dict(k) for k in RESTRICT_PATCH["add_keywords"]],
+        **kw,
+    }
 
 
 def test_restrict_dry_run_writes_nothing(cfg, monkeypatch):

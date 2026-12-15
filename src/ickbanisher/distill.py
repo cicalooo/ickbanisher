@@ -175,7 +175,10 @@ def _add_pinned(pinned: dict, clean: dict, learned: dict | None = None) -> list[
     added = []
     have = {rules.terse("keywords", k) for k in learned.get("keywords", []) + pinned["keywords"]}
     for k in clean["add_keywords"]:
-        item = {"phrase": k["phrase"], **({"subreddit": k["subreddit"]} if k.get("subreddit") else {})}
+        item = {
+            "phrase": k["phrase"],
+            **({"subreddit": k["subreddit"]} if k.get("subreddit") else {}),
+        }
         terse = rules.terse("keywords", item)
         if terse not in have:
             have.add(terse)
@@ -205,7 +208,9 @@ def _pinned_diff(before: dict, after: dict) -> str:
     )
 
 
-def restrict(cfg: dict, prose: str, *, dry_run: bool = False, yes: bool = False, confirm=input) -> str:
+def restrict(
+    cfg: dict, prose: str, *, dry_run: bool = False, yes: bool = False, confirm=input
+) -> str:
     prose = prose.strip()
     if not prose:
         raise ValueError("prose restriction is empty")
@@ -246,7 +251,9 @@ def restrict(cfg: dict, prose: str, *, dry_run: bool = False, yes: bool = False,
     shown = False
     if not yes:
         preview = diff + notes
-        print(preview, end="" if preview.endswith("\n") else "\n")  # before asking: the caller prints our return value only at the end
+        print(
+            preview, end="" if preview.endswith("\n") else "\n"
+        )  # before asking: the caller prints our return value only at the end
         shown = True
         if confirm("Apply these pinned rules? [y/N] ").strip().lower() not in ("y", "yes"):
             return "\nnot applied\n"

@@ -14,7 +14,8 @@ def main(argv=None) -> None:
     d.add_argument("--dry-run", action="store_true", help="print the change, write nothing")
     rp = sub.add_parser("restrict", help="add pinned rules from a prose restriction")
     rp.add_argument(
-        "prose", help="e.g. \"Restrict posts that involve discussions of generative AI art and crypto scams\""
+        "prose",
+        help='e.g. "Restrict posts that involve discussions of generative AI art and crypto scams"',
     )
     rp.add_argument("--dry-run", action="store_true", help="print the proposed diff, write nothing")
     rp.add_argument("--yes", action="store_true", help="apply without the confirmation prompt")
